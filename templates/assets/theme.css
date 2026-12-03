@@ -154,6 +154,6 @@ input[type="checkbox"] { width: 17px; height: 17px; padding: 0; margin: 0; accen
   .share-list tr.is-selected .selection-cell { background: #eff6ff; }
 }
 
-.visitor-card { padding: .8rem 1rem; border: 1px solid var(--border, #dce2ea); border-radius: 12px; color: #64748b; font-size: .85rem; margin: 1rem 0; }
-.visitor-card p { margin: .3rem 0 0; font-size: .8rem; }
+.visitor-card { display: flex; justify-content: flex-end; align-items: baseline; gap: .5rem; margin: 0 0 .5rem; padding: 0; color: #8893a3; font-size: .75rem; line-height: 1.5; }
+.visitor-card code, #visitor-id { padding: 0; background: none; color: inherit; font-size: inherit; font-weight: 400; font-family: ui-monospace, monospace; }
 .language-select { width: auto; margin-left: auto; padding: .35rem; font-size: .8rem; }

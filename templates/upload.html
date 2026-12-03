@@ -1,5 +1,5 @@
 {% include "header.html" %}
-<p class="visitor-card"><span><span data-i18n>上传者</span></span> · {% if pasta.uploader.is_some() %}<code translate="no">{{ pasta.uploader.as_ref().unwrap() }}</code>{% else %}<span><span data-i18n>未记录（历史分享）</span></span>{% endif %}</p>
+<p class="visitor-card"><span data-i18n>上传者</span> {% if pasta.uploader.is_some() %}<code translate="no">{{ pasta.uploader.as_ref().unwrap() }}</code>{% else %}<span data-i18n>未记录（历史分享）</span>{% endif %}</p>
 <section id="share-panel" class="share-panel" aria-label="分享链接与二维码">
   <div class="share-content">
     <span class="eyebrow"><span data-i18n>分享已就绪</span></span>

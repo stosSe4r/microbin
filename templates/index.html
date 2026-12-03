@@ -1,5 +1,5 @@
 {% include "header.html" %}
-<aside class="visitor-card" id="visitor-card"><span><span data-i18n>临时身份</span></span> · <strong id="visitor-id">…</strong><p><span data-i18n>此浏览器的随机编号会随分享公开展示。清除 Cookie 后会更换；它不是账号或管理凭证。</span></p></aside>
+<div class="visitor-card" id="visitor-card"><span data-i18n>访客编号</span><span id="visitor-id" translate="no">…</span></div>
 <form id="pasta-form" action="{{ args.public_path_as_str() }}/upload" method="POST" enctype="multipart/form-data">
     <section class="link-format" aria-labelledby="link-format-label">
         <label id="link-format-label" for="short-link-format"><span data-i18n>短链接格式</span></label>
