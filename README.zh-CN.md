@@ -19,6 +19,8 @@
 
 「管理页面」是操作入口，和预览页沿用相同的访问规则，并非独立的私密权限。公开、仅链接可见的可编辑内容，知道链接的人仍然可以操作。二维码需设置 `MICROBIN_QR=true`，并配置完整的公开域名或短域名。
 
+文件直链、解密下载和 ZIP 下载也计入阅读次数，阅后即焚按实际回源的成功响应（200/206）计次；短链接 302、HEAD、304 和失败请求不计。Range 按请求计次，达到上限后源站拒绝后续请求，已开始的响应可继续传输。上传后 15 秒内，有效创建者 Cookie 下的结果页和文件预览免计数。性能优先：文件和图片保留正常缓存与条件请求，短链接跳转和阅后即焚结果页不缓存。CDN 缓存命中不计数，源站销毁后缓存副本可能仍可读取至过期，因此不是严格的一次性下载。
+
 列表和管理页面的创建、到期时间按浏览器所在时区显示，悬停可查看完整日期和时区。数据库仍保存 Unix 时间戳；未启用 JavaScript 时明确显示 UTC 时间。永久保存不会显示为日期。
 
 ## 短链接格式与列表管理
@@ -80,6 +82,7 @@ cargo build --locked
 cargo test --locked
 python3 tests/share_flow.py --sqlite
 python3 tests/sqlite_persistence.py
+python3 tests/burn_after.py
 python3 tests/shortlinks.py --sqlite --browser
 ```
 

@@ -6,15 +6,42 @@ use crate::util::auth;
 use crate::util::misc::remove_expired;
 use crate::util::misc::decrypt_file;
 use crate::AppState;
+use crate::Pasta;
 use crate::util::shortlinks::resolve_id;
 use actix_multipart::Multipart;
 use actix_web::http::header;
-use actix_web::{get, post, web, Error, HttpResponse};
+use actix_web::{post, route, web, Error, HttpRequest, HttpResponse};
 
 use std::collections::HashMap;
 
+/// Count the content response, not the short-link redirect or a failed/HEAD request.
+/// The caller holds the share lock through the check and persisted increment, so
+/// concurrent downloads cannot all claim the last remaining read.
+pub(super) fn record_download(
+    request: &HttpRequest,
+    pastas: &mut Vec<Pasta>,
+    index: usize,
+    response: &HttpResponse,
+) {
+    if !matches!(request.method().as_str(), "GET" | "POST")
+        || !matches!(response.status().as_u16(), 200 | 206)
+    {
+        return;
+    }
+    if request.cookie("owner_token").is_some_and(|cookie| {
+        super::pasta::verify_owner_token(cookie.value(), &pastas[index].id_as_animals(), pastas)
+    }) {
+        return;
+    }
+
+    pastas[index].read_count += 1;
+    pastas[index].last_read = chrono::Utc::now().timestamp();
+    crate::util::db::update(Some(pastas), Some(&pastas[index]));
+}
+
 #[post("/secure_file/{id}")]
 pub async fn post_secure_file(
+    request: HttpRequest,
     data: web::Data<AppState>,
     id: web::Path<String>,
     payload: Multipart,
@@ -107,6 +134,7 @@ pub async fn post_secure_file(
                     ))
                     // TODO: make streaming <21-10-24, dvdsk>
                     .body(decrypted_data);
+                record_download(&request, &mut pastas, index, &response);
                 return Ok(response);
             }
         }
@@ -114,7 +142,7 @@ pub async fn post_secure_file(
     Ok(HttpResponse::NotFound().finish())
 }
 
-#[get("/file/{id}")]
+#[route("/file/{id}", method = "GET", method = "HEAD")]
 pub async fn get_file(
     request: actix_web::HttpRequest,
     id: web::Path<String>,
@@ -203,7 +231,9 @@ pub async fn get_file(
             });
             // This takes care of streaming/seeking using the Range
             // header in the request.
-            return Ok(file_reponse.into_response(&request));
+            let response = file_reponse.into_response(&request);
+            record_download(&request, &mut pastas, index, &response);
+            return Ok(response);
         }
     }
 

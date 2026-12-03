@@ -2,7 +2,7 @@ use crate::args::ARGS;
 use crate::util::misc::remove_expired;
 use crate::AppState;
 use crate::util::shortlinks::resolve_id;
-use actix_web::{get, web, Error, HttpResponse};
+use actix_web::{get, web, Error, HttpRequest, HttpResponse};
 use std::fs::File;
 use std::io::{Read, Write};
 use std::path::PathBuf;
@@ -11,6 +11,7 @@ use std::io::Seek;
 
 #[get("/archive/{id}")]
 pub async fn get_archive(
+    request: HttpRequest,
     id: web::Path<String>,
     data: web::Data<AppState>,
 ) -> Result<HttpResponse, Error> {
@@ -130,13 +131,15 @@ pub async fn get_archive(
         let mut buffer = Vec::new();
         zip_file.read_to_end(&mut buffer)?;
 
-        return Ok(HttpResponse::Ok()
+        let response = HttpResponse::Ok()
             .content_type("application/zip")
             .append_header((
                 "Content-Disposition",
                 format!("attachment; filename=\"{}.zip\"", pasta.id_as_animals()),
             ))
-            .body(buffer));
+            .body(buffer);
+        super::file::record_download(&request, &mut pastas, index, &response);
+        return Ok(response);
     }
 
     Ok(HttpResponse::NotFound().finish())

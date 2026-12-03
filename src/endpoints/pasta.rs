@@ -84,7 +84,7 @@ fn pastaresponse(
         }
 
         // serve pasta in template
-        let response = HttpResponse::Ok().content_type("text/html; charset=utf-8").body(
+        let mut response = HttpResponse::Ok().content_type("text/html; charset=utf-8").body(
             PastaTemplate {
                 pasta: &pastas[index],
                 args: &ARGS,
@@ -97,6 +97,12 @@ fn pastaresponse(
             .render()
             .unwrap(),
         );
+        if pastas[index].burn_after_reads > 0 {
+            response.headers_mut().insert(
+                actix_web::http::header::CACHE_CONTROL,
+                actix_web::http::header::HeaderValue::from_static("no-store"),
+            );
+        }
 
         if pastas[index].content != original_content {
             pastas[index].content = original_content;
@@ -169,7 +175,7 @@ pub async fn getpasta(
 
 // when creating a pasta, the owner is issued a token with a 15-second expiration
 // this token is used to avoid incrementing the read count of the pasta when the owner views it
-fn verify_owner_token(token: &str, id: &str, pastas: &[Pasta]) -> bool {
+pub(super) fn verify_owner_token(token: &str, id: &str, pastas: &[Pasta]) -> bool {
     // decode the token
     if let Ok(numbers) = crate::util::hashids::HARSH.decode(token) {
         if numbers.len() == 2 {
