@@ -1,0 +1,39 @@
+{% include "header.html" %}
+<p class="visitor-card"><span data-i18n>上传者</span> {% if pasta.uploader.is_some() %}<code translate="no">{{ pasta.uploader.as_ref().unwrap() }}</code>{% endif %}</p>
+<section class="share-panel" id="share-panel">
+  <div class="share-content">
+    <span class="eyebrow" data-i18n>加密分享</span>
+    <h1 data-i18n>凭密码，打开分享。</h1>
+    <div class="link-row">
+      <input id="share-url" type="url" readonly value="{{ pasta.share_url() }}" onclick="this.select()">
+      <button id="sealed-copy-link" type="button" data-i18n>复制链接</button>
+    </div>
+    <p class="share-hint" data-i18n>将密码单独发给接收者。</p>
+  </div>
+  {% if qr != "" %}<div class="share-qr">{{ qr|safe }}<p data-i18n>扫码打开分享链接</p></div>{% endif %}
+</section>
+<section id="sealed-panel" data-envelope="{{ pasta.encrypted_key.as_ref().unwrap() }}" data-file="{{ args.public_path_as_str() }}/file/{{ pasta.id_as_animals() }}" data-remove="{{ args.public_path_as_str() }}/remove/{{ pasta.id_as_animals() }}" data-list="{{ args.public_path_as_str() }}/list">
+  <form id="sealed-unlock" class="sealed-options">
+    <label for="sealed-password" data-i18n>加密密码</label>
+    <input id="sealed-password" type="password" autocomplete="current-password">
+    <button type="submit" data-i18n>解锁</button>
+    <button id="sealed-recall" type="button" hidden data-i18n>使用已保存密钥</button>
+  </form>
+  <p id="sealed-status" role="status" aria-live="polite" data-i18n></p>
+  <button id="sealed-cancel" type="button" hidden data-i18n>取消</button>
+  <div id="sealed-open" hidden>
+    <div class="sealed-options">
+      <label for="sealed-storage" data-i18n>保存密钥</label>
+      <select id="sealed-storage"><option value="browser">当前浏览器</option><option value="passkey">通行密钥 · 设备验证</option></select>
+      <button id="sealed-save" type="button" data-i18n>保存</button>
+      <button id="sealed-forget" type="button" data-i18n>忘记密钥</button>
+      <button id="sealed-delete" type="button" data-i18n>删除分享</button>
+    </div>
+    <pre id="sealed-text" translate="no" hidden></pre>
+    <button id="sealed-copy-text" type="button" hidden data-i18n>复制内容</button>
+    <div id="sealed-files"></div>
+  </div>
+</section>
+<script src="{{ args.public_path_as_str() }}/static/sealed.js?v=1"></script>
+<script src="{{ args.public_path_as_str() }}/static/sealed-page.js?v=1"></script>
+{% include "footer.html" %}

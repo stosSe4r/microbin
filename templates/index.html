@@ -1,6 +1,6 @@
 {% include "header.html" %}
 <div class="visitor-card" id="visitor-card"><span data-i18n>访客编号</span><span id="visitor-id" translate="no">…</span></div>
-<form id="pasta-form" action="{{ args.public_path_as_str() }}/upload" method="POST" enctype="multipart/form-data">
+<form data-file-limit="{{ args.max_file_size_unencrypted_mb }}" id="pasta-form" action="{{ args.public_path_as_str() }}/upload" method="POST" enctype="multipart/form-data">
     <section class="link-format" aria-labelledby="link-format-label">
         <label id="link-format-label" for="short-link-format"><span data-i18n>短链接格式</span></label>
         <div class="format-controls">
@@ -224,7 +224,6 @@
         <input type="hidden" name="syntax_highlight" value="none">
         {%- endif %}
 
-        {% if args.encryption_client_side || args.encryption_server_side || args.enable_readonly || args.private %}
         <div>
             <label for="privacy"><span data-i18n>Privacy </span><sup> <a href="{{ args.public_path_as_str() }}/guide#privacy">?</a></sup></label><br>
             <select style="width: 100%;" name="privacy" id="privacy">
@@ -234,6 +233,7 @@
                     <option value="unlisted"{% if default_privacy_value == "unlisted" %} selected{% endif %}>Unlisted</option>
                     {%- endif %}
                 </optgroup>
+                <option value="sealed">密码加密 · AES-256</option>
                 {% if args.enable_readonly %}
                 <optgroup label="Unencrypted (protected)">
                     <option value="readonly"{% if default_privacy_value == "readonly" %} selected{% endif %}>Read-only</option>
@@ -251,15 +251,22 @@
                 {%- endif %}
             </select>
         </div>
-        {%- endif %}
 
-        {% if args.encryption_client_side || args.encryption_server_side || args.enable_readonly %}
-        <div>
+        <div id="password-option">
             <label for="password_field"><span data-i18n>Password </span><sup><a href="{{ args.public_path_as_str() }}/guide#password">?</a></sup></label><br>
-            <input style="width: 130px; height: 28px;" type="password" id="password_field" autocomplete="off" />
+            <input style="width: 130px; height: 28px;" type="password" id="password_field" autocomplete="new-password" />
         </div>
-        {%- endif %}
 
+    </div>
+    <div id="sealed-options" class="sealed-options" hidden>
+        <span class="share-hint" data-i18n>文件与文本在浏览器中加密。</span>
+        <button id="generate-password" type="button"><span data-i18n>生成密码</span></button>
+        <label for="key-storage"><span data-i18n>保存密钥</span></label>
+        <select id="key-storage">
+            <option value="none">不保存</option>
+            <option value="browser">当前浏览器</option>
+            <option value="passkey">通行密钥 · 设备验证</option>
+        </select>
     </div>
 
     <label><span data-i18n>Content</span></label>
@@ -308,7 +315,8 @@
 <br>
 <br>
 <script type="text/javascript" src="{{ args.public_path_as_str() }}/static/jszip.min.js"></script>
-<script src="{{ args.public_path_as_str() }}/static/upload.js?v=i18n-1"></script>
+<script src="{{ args.public_path_as_str() }}/static/sealed.js?v=1"></script>
+<script src="{{ args.public_path_as_str() }}/static/upload.js?v=sealed-1"></script>
 <script>
     const form = document.getElementById("pasta-form");
     const submitButton = document.getElementById("submit-button");
@@ -324,6 +332,7 @@
     const hiddenPlainKeyField = document.getElementById("plain_key");
     const hiddenEncryptedClientSide = document.getElementById("encrypt_client");
 
+    MicrobinSealed.setupUpload();
     const te = new TextEncoder();
 
     form.onsubmit = async function (event) {
@@ -335,6 +344,10 @@
             if (fileOversized()) return false;
         // {%- endif %}
 
+        if (privacyDropdown.value === 'sealed') {
+            content.value = contentInput.value;
+            if (!passwordField.value) { passwordField.focus(); return false; }
+        } else {
         // {% if args.encryption_client_side || args.encryption_server_side || args.enable_readonly %}
         if (passwordField.value.trim() != "") {
             if (privacyDropdown.value == "secret") {
@@ -382,6 +395,8 @@
         hiddenEncryptedClientSide.name = "";
         content.value = contentInput.value;
         // {%- endif %}
+
+        }
 
         if (contentInput.value.trim() == "" && (hiddenFileButton == undefined || hiddenFileButton.files.length == 0)) {
             contentInput.focus();

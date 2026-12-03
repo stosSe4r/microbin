@@ -5,8 +5,8 @@ async function uploadShare(form, button) {
   const chunkBase = endpoint + '/chunks';
   const chunkSize = 16 * 1024 * 1024;
   const data = new FormData(form);
-  const files = data.getAll('file').filter(file => file instanceof File && file.name);
-  const total = files.reduce((sum, file) => sum + file.size, 0);
+  let files = data.getAll('file').filter(file => file instanceof File && file.name);
+  let total = files.reduce((sum, file) => sum + file.size, 0);
   const status = document.getElementById('upload-status');
   const progress = document.getElementById('upload-progress');
   const cancel = document.getElementById('upload-cancel');
@@ -15,6 +15,7 @@ async function uploadShare(form, button) {
   const started = performance.now();
   const format = bytes => `${(bytes / 1024 / 1024).toFixed(1)} MiB`;
   let phase = 'upload';
+  let encryptedUpload;
   status.hidden = false;
   progress.hidden = false;
   progress.value = 0;
@@ -64,6 +65,13 @@ async function uploadShare(form, button) {
     }), undefined, true);
     const capacity = JSON.parse(available.responseText);
     if (!capacity.available) throw Object.assign(new Error(capacity.message), {status: 409});
+    if (data.get('privacy') === 'sealed') {
+      phase = 'encrypt';
+      encryptedUpload = await MicrobinSealed.prepare(data, form, controller.signal, update);
+      files = data.getAll('file').filter(file => file instanceof File && file.name);
+      total = files.reduce((sum, file) => sum + file.size, 0);
+      phase = 'upload';
+    }
     // Split the complete selection: many small files can also exceed the CDN limit.
     if (total > 64 * 1024 * 1024) {
       data.delete('file');
@@ -107,6 +115,7 @@ async function uploadShare(form, button) {
       `${MicrobinI18n.t(error.message)}${phase === 'finalize' && !error.status ? '；若文件已传完，请先到「全部分享」确认是否已创建。' : ''}`;
     throw error;
   } finally {
+    if (encryptedUpload) await encryptedUpload.dispose();
     cancel.hidden = true;
     progress.hidden = true;
     window.removeEventListener('beforeunload', onLeave);

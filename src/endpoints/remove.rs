@@ -20,6 +20,9 @@ pub async fn remove(data: web::Data<AppState>, id: web::Path<String>) -> HttpRes
 
     for (i, pasta) in pastas.iter().enumerate() {
         if pasta.id == id {
+            if pasta.is_sealed() {
+                return HttpResponse::Found().insert_header(("Location", format!("{}/upload/{}", ARGS.public_path_as_str(), pasta.id_as_animals()))).finish();
+            }
             // if it's encrypted or read-only, it needs password to be deleted
             // OR if it is not editable (public immutable), it needs admin password to be deleted
             if pasta.encrypt_server || pasta.readonly || !pasta.editable {
@@ -82,6 +85,12 @@ pub async fn post_remove(
 
                     if password == *ARGS.auth_admin_password {
                         is_password_correct = true;
+                    }
+
+                    if !is_password_correct && pasta.is_sealed() {
+                        is_password_correct = pasta.encrypted_key.as_ref()
+                            .and_then(|value| crate::util::sealed::parse(value.as_bytes()).ok())
+                            .is_some_and(|envelope| envelope.can_remove(&password));
                     }
 
                     // if it is read-only, the content is not encrypted, but the key is

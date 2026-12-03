@@ -34,6 +34,7 @@ pub mod util {
     pub mod sqlite;
     pub mod hashids;
     pub mod shortlinks;
+    pub mod sealed;
     pub mod misc;
     pub mod syntaxhighlighter;
     pub mod telemetry;

@@ -21,6 +21,14 @@ struct PastaTemplate<'a> {
     qr: String,
 }
 
+#[derive(Template)]
+#[template(path = "sealed.html")]
+struct SealedTemplate<'a> {
+    pasta: &'a Pasta,
+    args: &'a Args,
+    qr: String,
+}
+
 fn pastaresponse(
     data: web::Data<AppState>,
     id: web::Path<String>,
@@ -47,6 +55,14 @@ fn pastaresponse(
     }
 
     if found {
+        if pastas[index].is_sealed() {
+            // Opening the unlock screen is not a read. The ciphertext download counts once.
+            return HttpResponse::Ok().insert_header(("Cache-Control", "no-store"))
+                .content_type("text/html; charset=utf-8").body(SealedTemplate {
+                    pasta: &pastas[index], args: &ARGS,
+                    qr: if ARGS.qr { string_to_qr_svg(&pastas[index].share_url()) } else { String::new() },
+                }.render().unwrap());
+        }
         if pastas[index].encrypt_server && password == *"" {
             return HttpResponse::Found()
                 .append_header((

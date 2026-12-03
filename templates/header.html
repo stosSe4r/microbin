@@ -9,7 +9,7 @@
     {%- endif %}
 
     <meta charset="utf-8">
-    <script src="{{ args.public_path_as_str() }}/static/i18n-catalog.js?v=2"></script>
+    <script src="{{ args.public_path_as_str() }}/static/i18n-catalog.js?v=sealed-1"></script>
     <script src="{{ args.public_path_as_str() }}/static/i18n.js?v=1"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/svg+xml" href="{{ args.public_path_as_str()    }}/static/favicon.ico">
@@ -17,7 +17,7 @@
     <script type="text/javascript" src="{{ args.public_path_as_str() }}/static/aes.js"></script>
     {% if !args.pure_html %} {% if args.custom_css.as_ref().is_none() ||
     args.custom_css.as_ref().unwrap() == "" %}
-    <link rel="stylesheet" href="{{ args.public_path_as_str() }}/static/theme.css?v=visitor-2">
+    <link rel="stylesheet" href="{{ args.public_path_as_str() }}/static/theme.css?v=sealed-1">
     {%- else %}
     <link rel="stylesheet" href="{{ args.custom_css.as_ref().unwrap() }}">
     {%- endif %} {%- endif %}

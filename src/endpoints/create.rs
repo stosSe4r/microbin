@@ -150,6 +150,8 @@ pub async fn create(
     };
 
     let mut staged_files = Vec::<(PastaFile, tempfile::NamedTempFile)>::new();
+    let mut sealed = None;
+    let mut sealed_privacy = false;
     let mut random_key: String = String::from("");
     let mut plain_key: String = String::from("");
     let mut uploader_password = String::from("");
@@ -160,6 +162,14 @@ pub async fn create(
             continue;
         };
         match field_name {
+            "sealed" => {
+                let mut value = Vec::new();
+                while let Some(chunk) = field.try_next().await? {
+                    if value.len() + chunk.len() > crate::util::sealed::MAX_ENVELOPE { return Err(ErrorBadRequest("Encrypted metadata too large")); }
+                    value.extend_from_slice(&chunk);
+                }
+                sealed = Some(crate::util::sealed::parse(&value).map_err(ErrorBadRequest)?);
+            }
             "short_link_format" | "short_link_custom" => {
                 let custom = field_name == "short_link_custom";
                 let mut value = Vec::new();
@@ -186,6 +196,7 @@ pub async fn create(
             "privacy" => {
                 while let Some(chunk) = field.try_next().await? {
                     let privacy = std::str::from_utf8(&chunk).unwrap();
+                    sealed_privacy = privacy == "sealed";
                     new_pasta.private = match privacy {
                         "public" => false,
                         _ => true,
@@ -341,6 +352,24 @@ pub async fn create(
         }
     }
 
+    if sealed_privacy != sealed.is_some() {
+        return Err(ErrorBadRequest("Missing encrypted metadata"));
+    }
+    if let Some(envelope) = sealed {
+        if !new_pasta.content.is_empty() || !plain_key.is_empty() || !random_key.is_empty()
+            || staged_files.len() != 1 || staged_files[0].0.name() != "encrypted.bin"
+            || staged_files[0].0.size.as_u64() < 16
+        { return Err(ErrorBadRequest("Invalid encrypted upload")); }
+        new_pasta.private = true;
+        new_pasta.editable = false;
+        new_pasta.readonly = false;
+        new_pasta.encrypt_client = true;
+        new_pasta.encrypt_server = false;
+        new_pasta.extension = String::from("none");
+        new_pasta.pasta_type = String::from("sealed-v1");
+        new_pasta.encrypted_key = Some(serde_json::to_string(&envelope).unwrap());
+    }
+
     let mut names = std::collections::HashSet::new();
     if staged_files.iter().any(|(file, _)| !names.insert(file.name())) {
         return Err(ErrorBadRequest("有重名文件，请重命名后重新上传"));
@@ -418,7 +447,7 @@ pub async fn create(
             } else {
                 new_pasta.attachments.get_or_insert_with(Vec::new).push(file);
             }
-            new_pasta.pasta_type = String::from("text");
+            if !new_pasta.is_sealed() { new_pasta.pasta_type = String::from("text"); }
         }
         #[cfg(unix)]
         if has_files {

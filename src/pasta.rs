@@ -97,6 +97,10 @@ pub struct Pasta {
 }
 
 impl Pasta {
+    pub fn is_sealed(&self) -> bool {
+        self.pasta_type == "sealed-v1" && self.encrypt_client && !self.encrypt_server
+    }
+
     /// The same public address is used by copy buttons, lists and QR codes.
     pub fn share_url(&self) -> String {
         format!("{}/{}", ARGS.short_path_as_str(), self.id_as_animals())

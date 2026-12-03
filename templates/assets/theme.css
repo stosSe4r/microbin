@@ -157,3 +157,13 @@ input[type="checkbox"] { width: 17px; height: 17px; padding: 0; margin: 0; accen
 .visitor-card { display: flex; justify-content: flex-end; align-items: baseline; gap: .5rem; margin: 0 0 .5rem; padding: 0; color: #8893a3; font-size: .75rem; line-height: 1.5; }
 .visitor-card code, #visitor-id { padding: 0; background: none; color: inherit; font-size: inherit; font-weight: 400; font-family: ui-monospace, monospace; }
 .language-select { width: auto; margin-left: auto; padding: .35rem; font-size: .8rem; }
+
+.sealed-options { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; margin:1rem 0; }
+.sealed-options[hidden], #sealed-open[hidden], #sealed-unlock[hidden] { display:none; }
+.sealed-options select, .sealed-options input { width:auto; max-width:100%; margin:0; }
+.sealed-options button { margin:0; }
+.sealed-options .share-hint { flex-basis:100%; margin:0; }
+#sealed-text { white-space:pre-wrap; overflow-wrap:anywhere; padding:1rem; }
+.sealed-file { display:flex; align-items:center; flex-wrap:wrap; gap:.6rem; padding:1rem 0; border-bottom:1px solid var(--border); }
+.sealed-file span { flex:1; overflow-wrap:anywhere; }
+.sealed-file img { max-width:100%; max-height:70vh; object-fit:contain; flex-basis:100%; }

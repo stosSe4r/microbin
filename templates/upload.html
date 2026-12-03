@@ -68,7 +68,7 @@
 {% if pasta.encrypt_client %}
 <span style="margin-left: auto; margin-right: auto; display: flex;
 justify-content: center; align-items: center;">
-  <div id="decryption">
+  <div id="decryption" data-key="{% if pasta.encrypted_key.is_some() %}{{ pasta.encrypted_key.as_ref().unwrap()|escape }}{% endif %}">
     {% if pasta.encrypt_client %}
     <label for="password-field" style="margin-bottom: 0.5em;">
       Please enter your key to decrypt this upload. <sup> <a href="{{ args.public_path_as_str() }}/guide#encryption">?</a></sup>
@@ -85,10 +85,10 @@ justify-content: center; align-items: center;">
     {%- endif %}
     {%- endif %}
     {% if pasta.file.is_some() && !pasta.file_embeddable() %}
-    <button class="small-button" id="download-button" style="margin-right:
+    <button class="small-button" id="download-button" data-filename="{{pasta.file.as_ref().unwrap().display_name()|escape}}" style="margin-right:
   0.5rem">
       <b>
-        Download {{pasta.file.as_ref().unwrap().display_name()}}
+        Download {{pasta.file.as_ref().unwrap().display_name()|escape}}
         [{{pasta.file.as_ref().unwrap().size}}]
       </b>
     </button>
@@ -116,7 +116,7 @@ justify-content: center; align-items: center;">
 {% if pasta.file.is_some() && !pasta.file_embeddable() && !pasta.encrypt_client && !pasta.attachments.is_some() %}
 <span style="margin-left: auto; margin-right: auto; display: flex;
     justify-content: center; align-items: center;">
-  <p style="font-size: small;">{{pasta.file.as_ref().unwrap().name()}}
+  <p style="font-size: small;">{{pasta.file.as_ref().unwrap().name()|escape}}
     [{{pasta.file.as_ref().unwrap().size}}]</p>
   <a href="{{ args.public_path_as_str()}}/file/{{pasta.id_as_animals()}}" id="download-link">
     <button class="download-button" autofocus><span data-i18n>
@@ -132,7 +132,7 @@ pasta.file_embeddable() && !pasta.encrypt_client && !pasta.attachments.is_some()
 <img id="embed" src="{{ args.public_path_as_str()}}/file/{{pasta.id_as_animals()}}" style="max-height: 50vh; max-width: 100%; height: auto; width: auto;" />
 <span style="margin-left: auto; margin-right: auto; display: flex;
   justify-content: center; align-items: center;">
-  <p style="font-size: small;">{{pasta.file.as_ref().unwrap().name()}}
+  <p style="font-size: small;">{{pasta.file.as_ref().unwrap().name()|escape}}
     [{{pasta.file.as_ref().unwrap().size}}]</p>
   <a href="{{ args.public_path_as_str()      }}/file/{{pasta.id_as_animals()}}" id="download-link" download>
     <button class="download-button" autofocus><span data-i18n>
@@ -148,7 +148,7 @@ pasta.file_embeddable() && !pasta.encrypt_client && !pasta.attachments.is_some()
 <video id="embed" controls src="{{ args.public_path_as_str()}}/file/{{pasta.id_as_animals()}}" height="300"></video>
 <span style="margin-left: auto; margin-right: auto; display: flex;
   justify-content: center; align-items: center;">
-  <p style="font-size: small;">{{pasta.file.as_ref().unwrap().name()}}
+  <p style="font-size: small;">{{pasta.file.as_ref().unwrap().name()|escape}}
     [{{pasta.file.as_ref().unwrap().size}}]</p>
   <a href="{{ args.public_path_as_str()      }}/file/{{pasta.id_as_animals()}}" download id="download-link">
     <button class="download-button"><span data-i18n>
@@ -184,12 +184,12 @@ pasta.file_embeddable() && !pasta.encrypt_client && !pasta.attachments.is_some()
             {% if pasta.file.is_some() %}
             {% let file = pasta.file.as_ref().unwrap() %}
             <tr>
-                <td style="padding: 8px;">{{ file.name() }}</td>
+                <td style="padding: 8px;">{{ file.name()|escape }}</td>
                 <td style="padding: 8px;">{{ file.size }}</td>
                 <td style="padding: 8px;">
                     {% if !pasta.encrypt_client %}
                     <a href="{{ args.public_path_as_str() }}/file/{{pasta.id_as_animals()}}?fname={{ file.url_encoded_name() }}"
-                       class="download-link" data-filename="{{ file.name() }}"
+                       class="download-link" data-filename="{{ file.name()|escape }}"
                        {% if !pasta.encrypt_server %}download{% endif %}><span data-i18n>下载</span></a>
                     {% else %}<em><span data-i18n>已加密</span></em>{% endif %}
                 </td>
@@ -197,12 +197,12 @@ pasta.file_embeddable() && !pasta.encrypt_client && !pasta.attachments.is_some()
             {% endif %}
             {% for file in pasta.attachments.as_ref().unwrap() %}
             <tr>
-                <td style="padding: 8px;">{{ file.name() }}</td>
+                <td style="padding: 8px;">{{ file.name()|escape }}</td>
                 <td style="padding: 8px;">{{ file.size }}</td>
                 <td style="padding: 8px;">
                     {% if !pasta.encrypt_client %}
                     <a href="{{ args.public_path_as_str() }}/file/{{pasta.id_as_animals()}}?fname={{ file.url_encoded_name() }}"
-                       class="download-link" data-filename="{{ file.name() }}"
+                       class="download-link" data-filename="{{ file.name()|escape }}"
                        {% if !pasta.encrypt_server %}download{% endif %}><span data-i18n>下载</span></a>
                     {% else %}<em><span data-i18n>已加密</span></em>{% endif %}
                 </td>
@@ -363,7 +363,7 @@ pasta.file_embeddable() && !pasta.encrypt_client && !pasta.attachments.is_some()
     const formData = new FormData();
 
     // {% if pasta.encrypted_key.is_some() %}
-    let key = decryptWithPassword(passwordField.value.trim(), "{{ pasta.encrypted_key.as_ref().unwrap() }}");
+    let key = decryptWithPassword(passwordField.value.trim(), decryptDiv.dataset.key);
     // {%- endif %}
     formData.append('password', key);
 
@@ -391,7 +391,7 @@ pasta.file_embeddable() && !pasta.encrypt_client && !pasta.attachments.is_some()
     const tempAnchorEl = document.createElement('a');
     // tempAnchorEl.href = dataUri;
     tempAnchorEl.href = URL.createObjectURL(decryptedBlob);
-    tempAnchorEl.download = '{{pasta.file.as_ref().unwrap().display_name()}}';
+    tempAnchorEl.download = downloadButton.dataset.filename;
 
     // Programmatically click anchor element to trigger download
     tempAnchorEl.click();

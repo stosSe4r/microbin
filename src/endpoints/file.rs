@@ -231,7 +231,11 @@ pub async fn get_file(
             });
             // This takes care of streaming/seeking using the Range
             // header in the request.
-            let response = file_reponse.into_response(&request);
+            let mut response = file_reponse.into_response(&request);
+            // Uploaded documents share the site's origin, but must not run scripts
+            // or access its IndexedDB key store when opened as previews.
+            response.headers_mut().insert(header::CONTENT_SECURITY_POLICY, header::HeaderValue::from_static("sandbox"));
+            response.headers_mut().insert(header::X_CONTENT_TYPE_OPTIONS, header::HeaderValue::from_static("nosniff"));
             record_download(&request, &mut pastas, index, &response);
             return Ok(response);
         }
