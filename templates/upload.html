@@ -1,30 +1,31 @@
 {% include "header.html" %}
+<p class="visitor-card"><span><span data-i18n>上传者</span></span> · {% if pasta.uploader.is_some() %}<code translate="no">{{ pasta.uploader.as_ref().unwrap() }}</code>{% else %}<span><span data-i18n>未记录（历史分享）</span></span>{% endif %}</p>
 <section id="share-panel" class="share-panel" aria-label="分享链接与二维码">
   <div class="share-content">
-    <span class="eyebrow">分享已就绪</span>
-    <h1>一个链接，轻松分享。</h1>
-    <p class="share-hint">把下面的链接发给对方，或直接扫码打开。</p>
-    <label for="share-url">分享链接</label>
+    <span class="eyebrow"><span data-i18n>分享已就绪</span></span>
+    <h1><span data-i18n>一个链接，轻松分享。</span></h1>
+    <p class="share-hint"><span data-i18n>把下面的链接发给对方，或直接扫码打开。</span></p>
+    <label for="share-url"><span data-i18n>分享链接</span></label>
     <div class="link-row">
       <input id="share-url" type="url" readonly data-absolute-url value="{{ pasta.share_url()|escape }}" onclick="this.select()">
-      <button id="copy-url-button" type="button" aria-live="polite">复制链接</button>
+      <button id="copy-url-button" type="button" aria-live="polite"><span data-i18n>复制链接</span></button>
     </div>
     <details class="more-links">
-      <summary>管理与更多链接</summary>
-      <label for="management-url">管理页面</label>
+      <summary><span data-i18n>管理与更多链接</span></summary>
+      <label for="management-url"><span data-i18n>管理页面</span></label>
       <div class="link-row">
         <input id="management-url" type="url" readonly data-absolute-url value="{{ args.public_path_as_str() }}/upload/{{pasta.id_as_animals()}}" onclick="this.select()">
-        <button type="button" data-copy-target="management-url" aria-live="polite">复制管理链接</button>
+        <button type="button" data-copy-target="management-url" aria-live="polite"><span data-i18n>复制管理链接</span></button>
       </div>
-      <p class="share-hint">返回此页面可预览、编辑或删除。管理地址只是方便操作的入口，仍遵循原有访问设置。</p>
+      <p class="share-hint"><span data-i18n>返回此页面可预览、编辑或删除。管理地址只是方便操作的入口，仍遵循原有访问设置。</span></p>
       {% if pasta.file.is_some() && !pasta.encrypt_client && !pasta.encrypt_server %}
       <label for="file-url">文件直链{% if pasta.attachments.is_some() %}（第一个文件）{% endif %}</label>
       <div class="link-row">
         <input id="file-url" type="url" readonly data-absolute-url value="{{ args.public_path_as_str() }}/file/{{pasta.id_as_animals()}}{% if pasta.file.as_ref().unwrap().embeddable() %}?preview=true{% endif %}" onclick="this.select()">
-        <button type="button" data-copy-target="file-url" aria-live="polite">复制直链</button>
+        <button type="button" data-copy-target="file-url" aria-live="polite"><span data-i18n>复制直链</span></button>
       </div>
       {% if pasta.file.as_ref().unwrap().is_image() %}
-      <button type="button" data-copy-target="file-url" data-markdown aria-live="polite">复制图片 Markdown</button>
+      <button type="button" data-copy-target="file-url" data-markdown aria-live="polite"><span data-i18n>复制图片 Markdown</span></button>
       {% endif %}
       {% endif %}
     </details>
@@ -32,34 +33,34 @@
   {% if qr != "" %}
   <div class="share-qr">
     <a href="{{ pasta.share_url()|escape }}" aria-label="打开分享链接">{{ qr }}</a>
-    <p>扫码打开分享链接</p>
+    <p><span data-i18n>扫码打开分享链接</span></p>
   </div>
   {% endif %}
 </section>
 
 <div class="share-toolbar">
   {% if pasta.content != "" %}
-  <button id="copy-text-button" type="button" aria-live="polite">复制内容</button>
-  <a href="{{ args.public_path_as_str() }}/raw/{{pasta.id_as_animals()}}">原始文本</a>
+  <button id="copy-text-button" type="button" aria-live="polite"><span data-i18n>复制内容</span></button>
+  <a href="{{ args.public_path_as_str() }}/raw/{{pasta.id_as_animals()}}"><span data-i18n>原始文本</span></a>
   {% endif %}
   {% if pasta.editable && !pasta.encrypt_client %}
-  <a href="{{ args.public_path_as_str() }}/edit/{{pasta.id_as_animals()}}">编辑</a>
+  <a href="{{ args.public_path_as_str() }}/edit/{{pasta.id_as_animals()}}"><span data-i18n>编辑</span></a>
   {% endif %}
   {% if pasta.editable %}
-  <a href="{{ args.public_path_as_str() }}/remove/{{pasta.id_as_animals()}}" onclick="return confirm('确定删除这条分享及其附件吗？')">删除</a>
+  <a href="{{ args.public_path_as_str() }}/remove/{{pasta.id_as_animals()}}" onclick="return confirm(MicrobinI18n.t('确定删除这条分享及其附件吗？'))"><span data-i18n>删除</span></a>
   {% endif %}
   {% if pasta.encrypt_client && pasta.attachments.is_some() %}
   <button id="download-all-encrypted-button" class="small-button">Download all (Decrypted Zip)</button>
   {% endif %}
   {% if pasta.attachments.is_some() %}
-  <label class="visually-hidden" for="view-selector">附件视图</label>
+  <label class="visually-hidden" for="view-selector"><span data-i18n>附件视图</span></label>
   <select id="view-selector" class="small-button">
     <option value="gallery">Gallery</option>
     <option value="stream">Stream</option>
     <option value="list">List</option>
   </select>
   {% if !pasta.encrypt_client %}
-  <button id="download-all-unencrypted-button" class="small-button" onclick="window.location.href='{{ args.public_path_as_str() }}/archive/{{pasta.id_as_animals()}}'">下载全部 ZIP</button>
+  <button id="download-all-unencrypted-button" class="small-button" onclick="window.location.href='{{ args.public_path_as_str() }}/archive/{{pasta.id_as_animals()}}'"><span data-i18n>下载全部 ZIP</span></button>
   {% endif %}
   {% endif %}
 </div>
@@ -118,9 +119,9 @@ justify-content: center; align-items: center;">
   <p style="font-size: small;">{{pasta.file.as_ref().unwrap().name()}}
     [{{pasta.file.as_ref().unwrap().size}}]</p>
   <a href="{{ args.public_path_as_str()}}/file/{{pasta.id_as_animals()}}" id="download-link">
-    <button class="download-button" autofocus>
+    <button class="download-button" autofocus><span data-i18n>
       Download
-    </button>
+    </span></button>
   </a>
 </span>
 {%- endif %}
@@ -134,9 +135,9 @@ pasta.file_embeddable() && !pasta.encrypt_client && !pasta.attachments.is_some()
   <p style="font-size: small;">{{pasta.file.as_ref().unwrap().name()}}
     [{{pasta.file.as_ref().unwrap().size}}]</p>
   <a href="{{ args.public_path_as_str()      }}/file/{{pasta.id_as_animals()}}" id="download-link" download>
-    <button class="download-button" autofocus>
+    <button class="download-button" autofocus><span data-i18n>
       Download
-    </button>
+    </span></button>
   </a>
 </span>
 {%- endif %}
@@ -150,9 +151,9 @@ pasta.file_embeddable() && !pasta.encrypt_client && !pasta.attachments.is_some()
   <p style="font-size: small;">{{pasta.file.as_ref().unwrap().name()}}
     [{{pasta.file.as_ref().unwrap().size}}]</p>
   <a href="{{ args.public_path_as_str()      }}/file/{{pasta.id_as_animals()}}" download id="download-link">
-    <button class="download-button">
+    <button class="download-button"><span data-i18n>
       Download
-    </button>
+    </span></button>
   </a>
 </span>
 {%- endif %}
@@ -174,9 +175,9 @@ pasta.file_embeddable() && !pasta.encrypt_client && !pasta.attachments.is_some()
     <table style="width: 100%; border-collapse: collapse;">
         <thead>
             <tr style="text-align: left; border-bottom: 1px solid #ccc;">
-                <th style="padding: 8px;">文件名</th>
-                <th style="padding: 8px;">大小</th>
-                <th style="padding: 8px;">操作</th>
+                <th style="padding: 8px;"><span data-i18n>文件名</span></th>
+                <th style="padding: 8px;"><span data-i18n>大小</span></th>
+                <th style="padding: 8px;"><span data-i18n>操作</span></th>
             </tr>
         </thead>
         <tbody>
@@ -189,8 +190,8 @@ pasta.file_embeddable() && !pasta.encrypt_client && !pasta.attachments.is_some()
                     {% if !pasta.encrypt_client %}
                     <a href="{{ args.public_path_as_str() }}/file/{{pasta.id_as_animals()}}?fname={{ file.url_encoded_name() }}"
                        class="download-link" data-filename="{{ file.name() }}"
-                       {% if !pasta.encrypt_server %}download{% endif %}>下载</a>
-                    {% else %}<em>已加密</em>{% endif %}
+                       {% if !pasta.encrypt_server %}download{% endif %}><span data-i18n>下载</span></a>
+                    {% else %}<em><span data-i18n>已加密</span></em>{% endif %}
                 </td>
             </tr>
             {% endif %}
@@ -202,8 +203,8 @@ pasta.file_embeddable() && !pasta.encrypt_client && !pasta.attachments.is_some()
                     {% if !pasta.encrypt_client %}
                     <a href="{{ args.public_path_as_str() }}/file/{{pasta.id_as_animals()}}?fname={{ file.url_encoded_name() }}"
                        class="download-link" data-filename="{{ file.name() }}"
-                       {% if !pasta.encrypt_server %}download{% endif %}>下载</a>
-                    {% else %}<em>已加密</em>{% endif %}
+                       {% if !pasta.encrypt_server %}download{% endif %}><span data-i18n>下载</span></a>
+                    {% else %}<em><span data-i18n>已加密</span></em>{% endif %}
                 </td>
             </tr>
             {% endfor %}

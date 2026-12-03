@@ -75,6 +75,8 @@ pub struct Pasta {
     pub id: u64,
     #[serde(default)]
     pub slug: Option<String>,
+    #[serde(default)]
+    pub uploader: Option<String>,
     pub content: String,
     pub file: Option<PastaFile>,
     #[serde(default)]

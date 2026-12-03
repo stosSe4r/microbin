@@ -4,7 +4,9 @@ use actix_web::{
     web, Error, HttpMessage, HttpRequest,
 };
 use chrono::Utc;
-use rusqlite::{params, Connection};
+use rusqlite::{params, Connection, OptionalExtension};
+use actix_web::{HttpResponse, cookie::{Cookie, SameSite, time::Duration as CookieDuration}};
+use rand::Rng;
 use std::{cell::RefCell, net::{IpAddr, SocketAddr}, path::Path, rc::Rc, sync::Mutex, time::{Duration, Instant}};
 
 const RETENTION: i64 = 30 * 24 * 60 * 60;
@@ -56,6 +58,7 @@ struct Event {
     share_slug: Option<String>,
     targets: Option<String>,
     expires_at: Option<i64>,
+    visitor_id: Option<String>,
 }
 
 impl AuditLog {
@@ -66,27 +69,47 @@ impl AuditLog {
         super::sqlite::configure(&connection)?;
         connection.pragma_update(None, "synchronous", "NORMAL")?;
         connection.execute_batch(SCHEMA)?;
+        let has_visitor = connection.prepare("PRAGMA table_info(operation_log)")?.query_map([], |r| r.get::<_, String>(1))?.any(|r| r.as_deref() == Ok("visitor_id"));
+        if !has_visitor { connection.execute_batch("ALTER TABLE operation_log ADD COLUMN visitor_id TEXT;")?; }
+        connection.execute_batch("CREATE TABLE IF NOT EXISTS visitors (token TEXT PRIMARY KEY, public_id TEXT NOT NULL UNIQUE, created_at INTEGER NOT NULL, last_seen INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS operation_log_visitor ON operation_log(visitor_id, created_at);")?;
         let log = Self { connection: Mutex::new(connection) };
         log.cleanup(Utc::now().timestamp())?;
         Ok(log)
+    }
+
+    fn visitor(&self, cookie: Option<&str>, create: bool) -> rusqlite::Result<(Option<String>, Option<String>)> {
+        let conn = self.connection.lock().unwrap();
+        if let Some(token) = cookie.filter(|s| s.len() == 32 && s.bytes().all(|b| b.is_ascii_hexdigit())) {
+            let id = conn.query_row("SELECT public_id FROM visitors WHERE token=?1", [token], |r| r.get::<_, String>(0)).optional()?;
+            if id.is_some() {
+                conn.execute("UPDATE visitors SET last_seen=?2 WHERE token=?1 AND last_seen < ?2-3600", params![token, Utc::now().timestamp()])?;
+                return Ok((id, None));
+            }
+        }
+        if !create { return Ok((None, None)); }
+        let token = format!("{:032x}", rand::thread_rng().gen::<u128>());
+        let public_id = format!("{:016x}", rand::thread_rng().gen::<u64>());
+        conn.execute("INSERT INTO visitors VALUES (?1, ?2, ?3, ?3)", params![token, public_id, Utc::now().timestamp()])?;
+        Ok((Some(public_id), Some(token)))
     }
 
     fn append(&self, event: &Event) -> rusqlite::Result<()> {
         self.connection.lock().unwrap().execute(
             "INSERT INTO operation_log (created_at, operation, method, path, status, duration_ms,
                 client_ip, peer_ip, ip_source, forwarded_for, edgeone_ip, edgeone_request_id,
-                share_slug, targets, expires_at, redirect_path)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16)",
+                share_slug, targets, expires_at, redirect_path, visitor_id)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17)",
             params![event.created_at, event.operation, event.method, event.path, event.status,
                 event.duration_ms, event.client_ip, event.peer_ip, event.ip_source,
                 event.forwarded_for, event.edgeone_ip, event.edgeone_request_id,
-                event.share_slug, event.targets, event.expires_at, event.redirect_path],
+                event.share_slug, event.targets, event.expires_at, event.redirect_path, event.visitor_id],
         )?;
         Ok(())
     }
 
     fn cleanup(&self, now: i64) -> rusqlite::Result<usize> {
         let connection = self.connection.lock().unwrap();
+        connection.execute("DELETE FROM visitors WHERE last_seen < ?1", [now - 180 * 86400])?;
         let removed = connection.execute("DELETE FROM operation_log WHERE expires_at <= ?1", [now])?;
         connection.execute_batch("PRAGMA incremental_vacuum(256); PRAGMA wal_checkpoint(TRUNCATE);")?;
         Ok(removed)
@@ -104,6 +127,30 @@ impl AuditLog {
             }
         });
     }
+}
+
+#[derive(Clone)]
+pub struct Visitor(pub Option<String>);
+
+pub async fn visitor_info(request: HttpRequest) -> HttpResponse {
+    let id = request.extensions().get::<Visitor>().and_then(|v| v.0.clone());
+    let language = preferred_language(request.headers().get("accept-language").and_then(|v| v.to_str().ok()).unwrap_or(""));
+    HttpResponse::Ok().insert_header(("Cache-Control", "private, no-store")).json(serde_json::json!({"id": id, "language": language}))
+}
+
+fn preferred_language(header: &str) -> &'static str {
+    let mut languages: Vec<_> = header.split(',').map(|part| {
+        let mut parts = part.trim().split(';');
+        let tag = parts.next().unwrap_or("").to_ascii_lowercase();
+        let q = parts.find_map(|p| p.trim().strip_prefix("q=").and_then(|q| q.parse::<f32>().ok())).unwrap_or(1.0);
+        (tag, q)
+    }).filter(|(_, q)| q.is_finite() && *q > 0.0 && *q <= 1.0).collect();
+    languages.sort_by(|a,b| b.1.partial_cmp(&a.1).unwrap());
+    for (tag, _) in languages {
+        if tag == "zh" || tag.starts_with("zh-") { return "zh-CN"; }
+        if tag == "en" || tag.starts_with("en-") { return "en"; }
+    }
+    "en"
 }
 
 fn parse_ip(value: &str) -> Option<String> {
@@ -179,7 +226,18 @@ pub async fn record<B: MessageBody + 'static>(request: ServiceRequest, next: Nex
     let forwarded_for = header(request.request(), "x-forwarded-for", 2048);
     let edgeone_ip = header(request.request(), "eo-connecting-ip", 128);
     let edgeone_request_id = header(request.request(), "eo-log-uuid", 128);
-    let response = next.call(request).await;
+    let cookie = request.cookie("microbin_visitor");
+    let (visitor_id, new_token) = log.visitor(cookie.as_ref().map(|c| c.value()), path == "/visitor" || (method == "POST" && path == "/upload"))
+        .map_err(actix_web::error::ErrorInternalServerError)?;
+    request.extensions_mut().insert(Visitor(visitor_id.clone()));
+    let mut response = next.call(request).await;
+    if let (Some(token), Ok(response)) = (new_token, &mut response) {
+        let cookie = Cookie::build("microbin_visitor", token).path("/").http_only(true).same_site(SameSite::Lax)
+            .secure(crate::args::ARGS.public_path_as_str().starts_with("https://"))
+            .max_age(CookieDuration::days(180)).finish();
+        response.response_mut().add_cookie(&cookie)?;
+        response.headers_mut().insert(actix_web::http::header::CACHE_CONTROL, "private, no-store".parse().unwrap());
+    }
     let status = match &response {
         Ok(response) => response.status().as_u16(),
         Err(error) => error.as_response_error().status_code().as_u16(),
@@ -197,6 +255,7 @@ pub async fn record<B: MessageBody + 'static>(request: ServiceRequest, next: Nex
     let event = Event {
         created_at, operation, method, path, status, redirect_path, duration_ms: started.elapsed().as_millis() as i64,
         client_ip, peer_ip, ip_source, forwarded_for, edgeone_ip, edgeone_request_id, share_slug, targets,
+        visitor_id,
         expires_at: if permanent { None } else { Some(created_at + RETENTION) },
     };
     // No in-memory queue: the committed row survives an immediate process/container restart.
@@ -211,6 +270,23 @@ pub async fn record<B: MessageBody + 'static>(request: ServiceRequest, next: Nex
 mod tests {
     use super::*;
     use actix_web::{test::TestRequest, App, HttpResponse};
+
+    #[test]
+    fn visitor_identity_and_language_preferences() {
+        assert_eq!(preferred_language("fr-FR, en;q=0.9, zh;q=0.2"), "en");
+        assert_eq!(preferred_language("en;q=0.2, zh-TW;q=0.9"), "zh-CN");
+        assert_eq!(preferred_language("zh;q=0, fr"), "en");
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("audit.sqlite");
+        let log = AuditLog::open(&path).unwrap();
+        let (id, token) = log.visitor(None, true).unwrap();
+        assert!(id.is_some() && token.is_some());
+        assert_ne!(id, token);
+        assert_eq!(log.visitor(token.as_deref(), false).unwrap(), (id.clone(), None));
+        assert_eq!(log.visitor(id.as_deref(), false).unwrap(), (None, None));
+        drop(log);
+        assert_eq!(AuditLog::open(&path).unwrap().visitor(token.as_deref(), false).unwrap(), (id, None));
+    }
 
     #[test]
     fn forwarding_headers_do_not_replace_the_socket_peer() {

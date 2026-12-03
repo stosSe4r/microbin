@@ -7,7 +7,7 @@ use crate::AppState;
 use actix_multipart::Multipart;
 use actix_web::error::ErrorBadRequest;
 use actix_web::cookie::Cookie;
-use actix_web::{get, web, Error, HttpResponse, Responder};
+use actix_web::{HttpRequest, HttpMessage, get, web, Error, HttpResponse, Responder};
 use askama::Template;
 use bytes::BytesMut;
 use bytesize::ByteSize;
@@ -109,6 +109,7 @@ pub fn is_valid_expiration(expiration: &str, max_expiry: &str) -> bool {
 }
 
 pub async fn create(
+    request: HttpRequest,
     data: web::Data<AppState>,
     mut payload: Multipart,
     chunks: web::Data<super::chunks::ChunkUploads>,
@@ -124,6 +125,12 @@ pub async fn create(
     let mut new_pasta = Pasta {
         id: rand::thread_rng().gen_range(0..=i64::MAX as u64),
         slug: None,
+        uploader: {
+            #[cfg(feature = "default")]
+            { request.extensions().get::<crate::util::audit::Visitor>().and_then(|v| v.0.clone()) }
+            #[cfg(not(feature = "default"))]
+            { None }
+        },
         content: String::from(""),
         file: None,
         extension: String::from(""),

@@ -31,9 +31,9 @@
     } catch (error) {
       if (request !== sequence) return;
       const network = error instanceof TypeError;
-      hint.textContent = network ? '暂时无法检查容量，提交时会再次检查。' : error.message;
+      hint.textContent = network ? '暂时无法检查容量，提交时会再次检查。' : MicrobinI18n.t(error.message);
       hint.classList.add('error-text');
-      select.setCustomValidity(network ? '' : error.message);
+      select.setCustomValidity(network ? '' : MicrobinI18n.t(error.message));
     }
   }
   select.addEventListener('change', update);

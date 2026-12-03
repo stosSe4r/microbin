@@ -102,3 +102,9 @@ node tests/timezone.cjs
 ```
 
 可用 `CHROMIUM_PATH` 指定已有 Chromium，`SCREENSHOT_DIR` 保存预览截图，`MICROBIN_BINARY` 指定待验证的可执行文件。
+
+
+### 语言与临时身份
+页面支持中文与英语，自动模式按浏览器 `Accept-Language` 选择，其他语言回退英语；导航栏可手动切换。界面翻译由本地 JS 词典负责，用户内容、文件名不参与翻译；需要启用 JavaScript。
+
+`/visitor` 是不缓存的浏览器身份接口：180 天 HttpOnly、SameSite=Lax Cookie 对应随机公开访客编号。新分享保存上传者编号；旧分享不追溯归因。编号不是账号、身份认证或管理权限；清除 Cookie／更换浏览器会改变编号，同一浏览器的分享可被公开关联。不使用指纹、跨站跟踪或第三方服务。完整 Cookie 不公开，审计库 `visitors` 保存映射，`operation_log.visitor_id` 关联操作；180 天未活动的映射自动清理，已有分享保留编号。文件和图片响应不设置身份 Cookie，保持原有缓存策略。

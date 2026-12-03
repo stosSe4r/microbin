@@ -153,3 +153,7 @@ input[type="checkbox"] { width: 17px; height: 17px; padding: 0; margin: 0; accen
   .share-list .selection-cell { position: sticky; left: 0; background: #fff; }
   .share-list tr.is-selected .selection-cell { background: #eff6ff; }
 }
+
+.visitor-card { padding: .8rem 1rem; border: 1px solid var(--border, #dce2ea); border-radius: 12px; color: #64748b; font-size: .85rem; margin: 1rem 0; }
+.visitor-card p { margin: .3rem 0 0; font-size: .8rem; }
+.language-select { width: auto; margin-left: auto; padding: .35rem; font-size: .8rem; }

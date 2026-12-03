@@ -3,7 +3,7 @@
     <h4>
         Editing upload '{{ pasta.id_as_animals() }}'
     </h4>
-    <label>Content</label>
+    <label><span data-i18n>Content</span></label>
     <br>
     <textarea style="width: 100%; min-height: 100px; font-family: monospace;" name="content" id="content" {% if status
         !="incorrect" %} autofocus {% endif %}>{{ pasta.content_textarea_safe() }}</textarea>

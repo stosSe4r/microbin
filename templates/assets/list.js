@@ -62,7 +62,7 @@
   });
   remove.addEventListener('click', async () => {
     const chosen = selected();
-    if (!chosen.length || !confirm(`确定删除这 ${chosen.length} 条分享及其文件？`)) return;
+    if (!chosen.length || !confirm(MicrobinI18n.t(`确定删除这 ${chosen.length} 条分享及其文件？`))) return;
     busy = true; update();
     status.textContent = '正在删除…';
     try {
@@ -72,7 +72,7 @@
       chosen.forEach(box => box.closest('tr').remove());
       status.textContent = `已删除 ${chosen.length} 条分享。`;
       anchor = null; resetRange();
-    } catch (error) { status.textContent = `删除未完成：${error.message}。可刷新列表确认后重试。`; }
+    } catch (error) { status.textContent = `删除未完成：${MicrobinI18n.t(error.message)}。可刷新列表确认后重试。`; }
     finally { busy = false; update(); }
   });
   update();

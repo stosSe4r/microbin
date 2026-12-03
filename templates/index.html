@@ -1,7 +1,8 @@
 {% include "header.html" %}
+<aside class="visitor-card" id="visitor-card"><span><span data-i18n>临时身份</span></span> · <strong id="visitor-id">…</strong><p><span data-i18n>此浏览器的随机编号会随分享公开展示。清除 Cookie 后会更换；它不是账号或管理凭证。</span></p></aside>
 <form id="pasta-form" action="{{ args.public_path_as_str() }}/upload" method="POST" enctype="multipart/form-data">
     <section class="link-format" aria-labelledby="link-format-label">
-        <label id="link-format-label" for="short-link-format">短链接格式</label>
+        <label id="link-format-label" for="short-link-format"><span data-i18n>短链接格式</span></label>
         <div class="format-controls">
             <select id="short-link-format" name="short_link_format" data-default="{{ args.short_link_format }}">
                 <option value="lower5">5 位小写字母 · 避开 i / l / o</option>
@@ -14,11 +15,11 @@
             <input id="short-link-custom" name="short_link_custom" aria-label="自定义短链接格式" maxlength="256"
                 placeholder="例如 img-[a-z]{5}" hidden disabled>
         </div>
-        <p id="link-format-hint" class="share-hint" aria-live="polite">可选固定前缀、[字符集]、a-z 范围和 {次数}，例如 img-[a-z]{5}。</p>
+        <p id="link-format-hint" class="share-hint" aria-live="polite"><span data-i18n>可选固定前缀、[字符集]、a-z 范围和 {次数}，例如 img-[a-z]{5}。</span></p>
     </section>
     <div id="settings">
         <div>
-            <label for="expiration">Expiration <sup> <a href="{{ args.public_path_as_str() }}/guide#expiration">?</a></sup></label><br>
+            <label for="expiration"><span data-i18n>Expiration </span><sup> <a href="{{ args.public_path_as_str() }}/guide#expiration">?</a></sup></label><br>
             <select style="width: 100%;" name="expiration" id="expiration">
                 <optgroup label="Expire after">
                     {% if max_expiry_index >= 0 %}
@@ -137,7 +138,7 @@
         </div>
         {% if args.enable_burn_after %}
         <div>
-            <label for="burn_after">Burn After <sup> <a href="{{ args.public_path_as_str() }}/guide#burn-after">?</a></sup></label><br>
+            <label for="burn_after"><span data-i18n>Burn After </span><sup> <a href="{{ args.public_path_as_str() }}/guide#burn-after">?</a></sup></label><br>
             <select style="width: 100%;" name="burn_after" id="burn_after">
                 {% if args.default_burn_after == 0 %}
                 <option selected value="0">
@@ -183,7 +184,7 @@
 
         {% if args.highlightsyntax %}
         <div>
-            <label for="syntax_highlight">Syntax <sup> <a href="{{ args.public_path_as_str() }}/guide#syntax">?</a></sup></label><br>
+            <label for="syntax_highlight"><span data-i18n>Syntax </span><sup> <a href="{{ args.public_path_as_str() }}/guide#syntax">?</a></sup></label><br>
             <select style="width: 100%;" name="syntax_highlight" id="syntax_highlight">
                 <option value="none">None</option>
                 <optgroup label="Client-Rendered">
@@ -225,7 +226,7 @@
 
         {% if args.encryption_client_side || args.encryption_server_side || args.enable_readonly || args.private %}
         <div>
-            <label for="privacy">Privacy <sup> <a href="{{ args.public_path_as_str() }}/guide#privacy">?</a></sup></label><br>
+            <label for="privacy"><span data-i18n>Privacy </span><sup> <a href="{{ args.public_path_as_str() }}/guide#privacy">?</a></sup></label><br>
             <select style="width: 100%;" name="privacy" id="privacy">
                 <optgroup label="Unencrypted (no password)">
                     <option value="public"{% if default_privacy_value == "public" %} selected{% endif %}>Public</option>
@@ -254,21 +255,21 @@
 
         {% if args.encryption_client_side || args.encryption_server_side || args.enable_readonly %}
         <div>
-            <label for="password_field">Password <sup><a href="{{ args.public_path_as_str() }}/guide#password">?</a></sup></label><br>
+            <label for="password_field"><span data-i18n>Password </span><sup><a href="{{ args.public_path_as_str() }}/guide#password">?</a></sup></label><br>
             <input style="width: 130px; height: 28px;" type="password" id="password_field" autocomplete="off" />
         </div>
         {%- endif %}
 
     </div>
 
-    <label>Content</label>
+    <label><span data-i18n>Content</span></label>
     <textarea style="width: 100%; min-height: 100px; margin-bottom: 2em; font-family: monospace;" id="content-input"
         autofocus placeholder="Type something here."></textarea>
     <div id="buttons">
         <div id="file-select">
             {% if !args.no_file_upload %}
             <label for="file" id="attach-file-button-label">
-                <a role="button" id="attach-file-button">Select or drop file attachment</a>
+                <a role="button" id="attach-file-button"><span data-i18n>Select or drop file attachment</span></a>
             </label>
             <br>
             <input type="file" id="file" name="file" multiple />
@@ -294,7 +295,7 @@
     <div class="upload-feedback">
         <progress id="upload-progress" max="100" value="0" hidden aria-label="上传进度"></progress>
         <p id="upload-status" role="status" aria-live="polite" hidden></p>
-        <button id="upload-cancel" type="button" hidden>取消上传</button>
+        <button id="upload-cancel" type="button" hidden><span data-i18n>取消上传</span></button>
     </div>
     <input type="hidden" name="content" id="content">
     <input type="hidden" name="encrypt_client" id="encrypt_client">
@@ -307,7 +308,7 @@
 <br>
 <br>
 <script type="text/javascript" src="{{ args.public_path_as_str() }}/static/jszip.min.js"></script>
-<script src="{{ args.public_path_as_str() }}/static/upload.js?v=shortlinks-1"></script>
+<script src="{{ args.public_path_as_str() }}/static/upload.js?v=i18n-1"></script>
 <script>
     const form = document.getElementById("pasta-form");
     const submitButton = document.getElementById("submit-button");
@@ -671,5 +672,5 @@
     }
 </style>
 
-<script src="{{ args.public_path_as_str() }}/static/shortlinks.js"></script>
+<script src="{{ args.public_path_as_str() }}/static/shortlinks.js?v=i18n-1"></script>
 {% include "footer.html" %}

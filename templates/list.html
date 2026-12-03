@@ -2,22 +2,22 @@
 
 
 <section class="list-heading">
-    <div><h1>全部分享</h1><p class="share-hint">勾选多条；按住 Shift 点选可连续选择，触屏可使用「范围选择」。</p></div>
+    <div><h1><span data-i18n>全部分享</span></h1><p class="share-hint"><span data-i18n>勾选多条；按住 Shift 点选可连续选择，触屏可使用「范围选择」。</span></p></div>
 </section>
 <div id="batch-toolbar" class="batch-toolbar" data-remove-url="{{ args.public_path_as_str() }}/list/remove">
-    <label class="select-all-label"><input type="checkbox" id="select-all"> 全选</label>
-    <span id="selection-count" role="status">已选 0 条</span>
-    <button type="button" id="select-range" aria-pressed="false">范围选择</button>
-    <button type="button" id="clear-selection" disabled>清空选择</button>
-    <button type="button" id="copy-selected" disabled>复制链接</button>
-    <button type="button" id="delete-selected" class="danger-button" disabled>删除所选</button>
+    <label class="select-all-label"><input type="checkbox" id="select-all"><span data-i18n> 全选</span></label>
+    <span id="selection-count" role="status"><span data-i18n>已选 0 条</span></span>
+    <button type="button" id="select-range" aria-pressed="false"><span data-i18n>范围选择</span></button>
+    <button type="button" id="clear-selection" disabled><span data-i18n>清空选择</span></button>
+    <button type="button" id="copy-selected" disabled><span data-i18n>复制链接</span></button>
+    <button type="button" id="delete-selected" class="danger-button" disabled><span data-i18n>删除所选</span></button>
 </div>
 <p id="batch-status" class="share-hint" role="status" aria-live="polite"></p>
 <div class="list-table-wrap">
 <table class="share-list">
     <thead><tr>
-        <th class="selection-cell"><span class="visually-hidden">选择</span></th>
-        <th>分享编号</th><th></th><th>创建时间</th><th>保存至</th><th>内容</th><th>管理</th>
+        <th class="selection-cell"><span class="visually-hidden"><span data-i18n>选择</span></span></th>
+        <th><span data-i18n>分享编号</span></th><th></th><th><span data-i18n>创建时间</span></th><th><span data-i18n>保存至</span></th><th><span data-i18n>内容</span></th><th><span data-i18n>管理</span></th>
     </tr></thead>
     <tbody>
     {% for pasta in pastas %}
@@ -27,14 +27,14 @@
             data-url="{{ pasta.share_url() }}" aria-label="选择分享 {{ pasta.id_as_animals() }}"
             {% if pasta.editable && !pasta.readonly && !pasta.encrypt_server %}data-deletable="true"{% endif %}></td>
         <td><a href="{{ args.public_path_as_str() }}/upload/{{ pasta.id_as_animals() }}">{{ pasta.id_as_animals() }}</a></td>
-        <td><button type="button" class="copy-button" data-url="{{ pasta.share_url() }}">Copy</button></td>
+        <td><button type="button" class="copy-button" data-url="{{ pasta.share_url() }}"><span data-i18n>Copy</span></button></td>
         <td><time data-unix="{{ pasta.created }}">{{ pasta.created_as_string() }}</time></td>
         <td>{% if pasta.expiration == 0 %}永久{% else %}<time data-unix="{{ pasta.expiration }}">{{ pasta.expiration_as_string() }}</time>{% endif %}</td>
         <td>
             {% if pasta.pasta_type == "url" %}
-            <a href="{{ args.public_path_as_str() }}/url/{{ pasta.id_as_animals() }}">网址</a>
+            <a href="{{ args.public_path_as_str() }}/url/{{ pasta.id_as_animals() }}"><span data-i18n>网址</span></a>
             {% else %}
-                {% if pasta.content != "" %}<a href="{{ args.public_path_as_str() }}/raw/{{ pasta.id_as_animals() }}">文本</a>{% endif %}
+                {% if pasta.content != "" %}<a href="{{ args.public_path_as_str() }}/raw/{{ pasta.id_as_animals() }}"><span data-i18n>文本</span></a>{% endif %}
                 {% if pasta.attachments.is_some() %}
                 <a href="{{ args.public_path_as_str() }}/upload/{{ pasta.id_as_animals() }}">{{ 1 + pasta.attachments.as_ref().unwrap().len() }} 个文件</a>
                 {% else if pasta.file.is_some() %}
@@ -43,15 +43,15 @@
             {% endif %}
         </td>
         <td class="row-actions">
-            {% if pasta.editable %}<a href="{{ args.public_path_as_str() }}/edit/{{ pasta.id_as_animals() }}">编辑</a>{% endif %}
-            {% if pasta.editable || pasta.readonly || pasta.encrypt_server %}<a href="{{ args.public_path_as_str() }}/remove/{{ pasta.id_as_animals() }}">删除</a>{% endif %}
+            {% if pasta.editable %}<a href="{{ args.public_path_as_str() }}/edit/{{ pasta.id_as_animals() }}"><span data-i18n>编辑</span></a>{% endif %}
+            {% if pasta.editable || pasta.readonly || pasta.encrypt_server %}<a href="{{ args.public_path_as_str() }}/remove/{{ pasta.id_as_animals() }}"><span data-i18n>删除</span></a>{% endif %}
         </td>
     </tr>
     {% endif %}
     {% endfor %}
     </tbody>
 </table>
-<p id="empty-list" hidden>还没有分享内容。<a href="{{ args.public_path_as_str() }}/">创建第一个分享 →</a></p>
+<p id="empty-list" hidden><span data-i18n>还没有分享内容。</span><a href="{{ args.public_path_as_str() }}/"><span data-i18n>创建第一个分享 →</span></a></p>
 </div>
 
 <script>
@@ -84,5 +84,5 @@
     }
 </style>
 
-<script src="{{ args.public_path_as_str() }}/static/list.js"></script>
+<script src="{{ args.public_path_as_str() }}/static/list.js?v=i18n-1"></script>
 {% include "footer.html" %}

@@ -138,7 +138,7 @@ async fn main() -> std::io::Result<()> {
     HttpServer::new(move || {
         let app = App::new();
         #[cfg(feature = "default")]
-        let app = app.app_data(audit.clone());
+        let app = app.app_data(audit.clone()).route("/visitor", web::get().to(util::audit::visitor_info));
         let app = app
             .app_data(data.clone())
             .app_data(chunks.clone())

@@ -1,5 +1,6 @@
 // Native File.slice + XHR: bounded requests and progress, without an upload library.
 async function uploadShare(form, button) {
+  await MicrobinI18n.ready;
   const endpoint = form.action;
   const chunkBase = endpoint + '/chunks';
   const chunkSize = 16 * 1024 * 1024;
@@ -27,7 +28,7 @@ async function uploadShare(form, button) {
     progress.value = percent;
     button.value = percent === 100 ? '处理中…' : `上传 ${percent}%`;
     const speed = loaded / Math.max(1, (performance.now() - started) / 1000);
-    status.textContent = `${label} · ${format(loaded)} / ${format(size)} · ${format(speed)}/s`;
+    status.textContent = `${MicrobinI18n.t(label)} · ${format(loaded)} / ${format(size)} · ${format(speed)}/s`;
   }
 
   function send(method, url, body, onProgress = () => {}, json = false) {
@@ -103,7 +104,7 @@ async function uploadShare(form, button) {
     return result.href;
   } catch (error) {
     status.textContent = error.name === 'AbortError' ? (phase === 'finalize' ? '已停止等待结果，请先到「全部分享」确认是否已创建。' : '已取消上传，可重新选择文件或重试。') :
-      `${error.message}${phase === 'finalize' && !error.status ? '；若文件已传完，请先到「全部分享」确认是否已创建。' : ''}`;
+      `${MicrobinI18n.t(error.message)}${phase === 'finalize' && !error.status ? '；若文件已传完，请先到「全部分享」确认是否已创建。' : ''}`;
     throw error;
   } finally {
     cancel.hidden = true;

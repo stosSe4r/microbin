@@ -1,7 +1,7 @@
 (() => {
   'use strict';
-  document.documentElement.lang = 'zh-CN';
-  const localTime = new Intl.DateTimeFormat('zh-CN', {
+  document.documentElement.lang = MicrobinI18n.language;
+  const localTime = new Intl.DateTimeFormat(MicrobinI18n.language, {
     month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
   });
   const timezone = localTime.resolvedOptions().timeZone;
@@ -11,7 +11,7 @@
     const parts = Object.fromEntries(localTime.formatToParts(date).map(part => [part.type, part.value]));
     time.textContent = `${parts.month}-${parts.day} ${parts.hour}:${parts.minute}`;
     time.dateTime = date.toISOString();
-    time.title = `${date.toLocaleString('zh-CN', {timeZoneName: 'short'})} · ${timezone}`;
+    time.title = `${date.toLocaleString(MicrobinI18n.language, {timeZoneName: 'short'})} · ${timezone}`;
   });
   const words = {
     'New': '新建', 'List': '全部分享', 'Guide': '使用说明',
@@ -34,6 +34,7 @@
     '1 year': '1 年', '2 years': '2 年', '4 years': '4 年', '8 years': '8 年', '16 years': '16 年',
   };
   function translateText(text) {
+    if (MicrobinI18n.language !== "zh-CN") return text;
     const key = text.trim().replace(/\s+/g, ' ');
     let value = words[key];
     if (!value && /^Attached: \d+ files$/.test(key)) value = key.replace(/^Attached: (\d+) files$/, '已选择 $1 个文件');
@@ -114,7 +115,7 @@
       if (a.id === 'download-link') a.textContent = '下载文件';
     });
     const stats = Array.from(document.querySelectorAll('body > div > p')).find(p => /^Read \d+ times?, last/.test(p.textContent.trim()));
-    if (stats) stats.textContent = stats.textContent.replace(/Read (\d+) times?, last\s+/, '已浏览 $1 次 · 最近访问：').replace('just now', '刚刚').replace(/(\d+) seconds? ago/, '$1 秒前').replace(/(\d+) minutes? ago/, '$1 分钟前').replace(/(\d+) hours? ago/, '$1 小时前').replace(/(\d+) days? ago/, '$1 天前').replace(/(\d+)s ago/, '$1 秒前').replace(/(\d+)m ago/, '$1 分钟前').replace(/(\d+)h ago/, '$1 小时前').replace(/(\d+)d ago/, '$1 天前');
+    if (stats && MicrobinI18n.language === 'zh-CN') stats.textContent = stats.textContent.replace(/Read (\d+) times?, last\s+/, '已浏览 $1 次 · 最近访问：').replace('just now', '刚刚').replace(/(\d+) seconds? ago/, '$1 秒前').replace(/(\d+) minutes? ago/, '$1 分钟前').replace(/(\d+) hours? ago/, '$1 小时前').replace(/(\d+) days? ago/, '$1 天前').replace(/(\d+)s ago/, '$1 秒前').replace(/(\d+)m ago/, '$1 分钟前').replace(/(\d+)h ago/, '$1 小时前').replace(/(\d+)d ago/, '$1 天前');
   }
   if (/^\/qr\//.test(location.pathname)) {
     document.querySelectorAll('body > div[style*="float:"]').forEach(translate);

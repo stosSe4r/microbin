@@ -23,7 +23,7 @@
                 <td>{{status}} </td>
             </tr>
             <tr>
-                <td><b>Uploads</b></td>
+                <td><b><span data-i18n>Uploads</span></b></td>
                 <td>{{pastas.len()}} </td>
             </tr>
         </table>
@@ -47,34 +47,34 @@
 {%- endif %}
 
 
-<h3>Uploads</h3>
+<h3><span data-i18n>Uploads</span></h3>
 {% if args.pure_html %}
 <table border="1" style="width: 100%;">
     {% else %}
     <table style="width: 100%; font-size: smaller;">
         {% endif %}
         <thead>
-            <th style="width: 15%;">
+            <th style="width: 15%;"><span data-i18n>
                 Key
-            </th>
+            </span></th>
             <th style="width: 15%;">
                 Valid
             </th>
-            <th style="width: 8%;">
+            <th style="width: 8%;"><span data-i18n>
                 Size
-            </th>
-            <th>
+            </span></th>
+            <th><span data-i18n>
                 Encryption
-            </th>
+            </span></th>
             <th style="width: 5%;">
                 Priv.
             </th>
             <th style="width: 5%;">
                 Edit.
             </th>
-            <th style="width: 8%;">
+            <th style="width: 8%;"><span data-i18n>
                 Content
-            </th>
+            </span></th>
             <th>
                 Hits
             </th>
@@ -126,7 +126,7 @@
                 <td>
                     {% if pasta.content != "" %}
                     <a style="margin-right:1rem"
-                        href="{{ args.public_path_as_str()}}/raw/{{pasta.id_as_animals()}}">Text</a>
+                        href="{{ args.public_path_as_str()}}/raw/{{pasta.id_as_animals()}}"><span data-i18n>Text</span></a>
                     {%- endif %}
                     {% if pasta.file.is_some() %}
                     <a style="margin-right:1rem" href="{{ args.public_path_as_str() }}/file/{{pasta.id_as_animals()}}">
@@ -152,10 +152,10 @@
                 <td>
                     {% if pasta.editable %}
                     <a style="margin-right:1rem" href="{{ args.public_path_as_str()
-                    }}/edit/{{pasta.id_as_animals()}}">Edit</a>
+                    }}/edit/{{pasta.id_as_animals()}}"><span data-i18n>Edit</span></a>
                     <br>
                     {%- endif %}
-                    <a href="{{ args.public_path_as_str() }}/remove/{{pasta.id_as_animals()}}">Remove</a>
+                    <a href="{{ args.public_path_as_str() }}/remove/{{pasta.id_as_animals()}}"><span data-i18n>Remove</span></a>
                 </td>
 
             </tr>
@@ -164,31 +164,31 @@
         </tbody>
     </table>
     <br>
-    <h3>URL Redirects</h3>
+    <h3><span data-i18n>URL Redirects</span></h3>
     {% if args.pure_html %}
     <table border="1" style="width: 100%;">
         {% else %}
         <table style="width: 100%; font-size: smaller;">
             {% endif %}
             <thead>
-                <th style="width: 15%;">
+                <th style="width: 15%;"><span data-i18n>
                     Key
-                </th>
+                </span></th>
                 <th style="width: 15%;">
                     Valid
                 </th>
-                <th>
+                <th><span data-i18n>
                     Encryption
-                </th>
+                </span></th>
                 <th style="width: 5%;">
                     Priv.
                 </th>
                 <th style="width: 5%;">
                     Edit.
                 </th>
-                <th style="width: 8%;">
+                <th style="width: 8%;"><span data-i18n>
                     Content
-                </th>
+                </span></th>
                 <th>
                     Hits
                 </th>
@@ -237,7 +237,7 @@
                     <td>
                         {% if pasta.content != "" %}
                         <a style="margin-right:1rem"
-                            href="{{ args.public_path_as_str()}}/raw/{{pasta.id_as_animals()}}">Text</a>
+                            href="{{ args.public_path_as_str()}}/raw/{{pasta.id_as_animals()}}"><span data-i18n>Text</span></a>
                         {%- endif %}
                         {% if pasta.file.is_some() %}
                         <a style="margin-right:1rem"
@@ -264,10 +264,10 @@
                     <td>
                         {% if pasta.editable %}
                         <a style="margin-right:1rem" href="{{ args.public_path_as_str()
-                    }}/edit/{{pasta.id_as_animals()}}">Edit</a>
+                    }}/edit/{{pasta.id_as_animals()}}"><span data-i18n>Edit</span></a>
                         <br>
                         {%- endif %}
-                        <a href="{{ args.public_path_as_str() }}/remove/{{pasta.id_as_animals()}}">Remove</a>
+                        <a href="{{ args.public_path_as_str() }}/remove/{{pasta.id_as_animals()}}"><span data-i18n>Remove</span></a>
                     </td>
 
                 </tr>

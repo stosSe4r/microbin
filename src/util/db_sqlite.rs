@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS pasta (
     burn_after_reads INTEGER NOT NULL,
     attachments TEXT,
     slug TEXT,
+    uploader TEXT,
     pasta_type TEXT NOT NULL
 );";
 
@@ -52,6 +53,8 @@ fn open() -> Connection {
         conn.execute_batch("ALTER TABLE pasta ADD COLUMN slug TEXT;")
             .expect("Failed to add short-link column");
     }
+    let has_uploader = conn.prepare("PRAGMA table_info(pasta)").unwrap().query_map([], |r| r.get::<_, String>(1)).unwrap().any(|r| r.unwrap() == "uploader");
+    if !has_uploader { conn.execute_batch("ALTER TABLE pasta ADD COLUMN uploader TEXT;").unwrap(); }
     conn.execute_batch("CREATE UNIQUE INDEX IF NOT EXISTS pasta_slug ON pasta(slug);")
         .expect("Failed to index short links");
     conn
@@ -82,6 +85,7 @@ fn select_all(conn: &Connection) -> rusqlite::Result<Vec<Pasta>> {
         Ok(Pasta {
             id: row.get("id")?,
             slug: row.get("slug")?,
+            uploader: row.get("uploader")?,
             content: row.get("content")?,
             file: if let (Some(file_name), Some(file_size)) = (
                 row.get::<_, Option<String>>("file_name")?,
@@ -153,8 +157,8 @@ fn insert_into(conn: &Connection, pasta: &Pasta) -> rusqlite::Result<()> {
                 burn_after_reads,
                 pasta_type,
                 attachments,
-                slug
-            ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19)",
+                slug, uploader
+            ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20)",
         params![
             pasta.id,
             pasta.content,
@@ -175,6 +179,7 @@ fn insert_into(conn: &Connection, pasta: &Pasta) -> rusqlite::Result<()> {
             pasta.pasta_type,
             serde_json::to_string(&pasta.attachments).expect("Failed to serialize attachments"),
             pasta.slug,
+            pasta.uploader,
         ],
     )?;
     Ok(())
@@ -202,7 +207,7 @@ pub fn update(pasta: &Pasta) {
             burn_after_reads = ?16,
             pasta_type = ?17,
             attachments = ?18,
-            slug = ?19
+            slug = ?19, uploader = ?20
         WHERE id = ?1;",
         params![
             pasta.id,
@@ -224,6 +229,7 @@ pub fn update(pasta: &Pasta) {
             pasta.pasta_type,
             serde_json::to_string(&pasta.attachments).expect("Failed to serialize attachments"),
             pasta.slug,
+            pasta.uploader,
         ],
     )
     .expect("Failed to update pasta.");
@@ -252,6 +258,7 @@ mod tests {
         let mut pasta = Pasta {
             id: 42,
             slug: Some("abcde".into()),
+            uploader: Some("visitor-test".into()),
             content: "https://example.org/中文".into(),
             file: Some(PastaFile {
                 name: "empty.bin".into(),

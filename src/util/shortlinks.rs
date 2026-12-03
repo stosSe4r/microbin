@@ -6,7 +6,7 @@ use serde::Deserialize;
 use crate::{args::ARGS, pasta::Pasta, AppState};
 
 const RESERVED: &[&str] = &[
-    "list", "admin", "auth_admin", "upload", "incorrect", "guide", "static",
+    "visitor", "list", "admin", "auth_admin", "upload", "incorrect", "guide", "static",
     "p", "u", "url", "raw", "file", "archive", "qr", "auth", "edit", "remove",
 ];
 pub const FULL: &str = "该短链接格式的可用编号已耗尽，请选择其他格式或删除部分分享后重试";

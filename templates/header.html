@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 
 <head>
     {% if args.title.as_ref().is_none() %}
@@ -9,13 +9,15 @@
     {%- endif %}
 
     <meta charset="utf-8">
+    <script src="{{ args.public_path_as_str() }}/static/i18n-catalog.js?v=1"></script>
+    <script src="{{ args.public_path_as_str() }}/static/i18n.js?v=1"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/svg+xml" href="{{ args.public_path_as_str()    }}/static/favicon.ico">
 
     <script type="text/javascript" src="{{ args.public_path_as_str() }}/static/aes.js"></script>
     {% if !args.pure_html %} {% if args.custom_css.as_ref().is_none() ||
     args.custom_css.as_ref().unwrap() == "" %}
-    <link rel="stylesheet" href="{{ args.public_path_as_str() }}/static/theme.css?v=shortlinks-1">
+    <link rel="stylesheet" href="{{ args.public_path_as_str() }}/static/theme.css?v=i18n-1">
     {%- else %}
     <link rel="stylesheet" href="{{ args.custom_css.as_ref().unwrap() }}">
     {%- endif %} {%- endif %}
@@ -45,14 +47,14 @@ padding-right:0.5rem; line-height: 1.5; font-size: 1.1em; padding-top: 2rem;">
             </b>
 
             <a href="{{ args.public_path_as_str() }}/" style="margin-right: 0.5rem;
-            margin-left: 0.5rem">New</a>
+            margin-left: 0.5rem"><span data-i18n>New</span></a>
 
             {% if !args.no_listing %}
-            <a href="{{ args.public_path_as_str() }}/list" style="margin-right: 0.5rem; margin-left: 0.5rem">List</a>
+            <a href="{{ args.public_path_as_str() }}/list" style="margin-right: 0.5rem; margin-left: 0.5rem"><span data-i18n>List</span></a>
             {%- endif %}
 
             <a href="{{ args.public_path_as_str() }}/guide" style="margin-right: 0.5rem;
-            margin-left: 0.5rem">Guide</a>
+            margin-left: 0.5rem"><span data-i18n>Guide</span></a>
 
 
         </div>
