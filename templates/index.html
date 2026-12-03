@@ -225,29 +225,21 @@
         {%- endif %}
 
         <div>
-            <label for="privacy"><span data-i18n>Privacy </span><sup> <a href="{{ args.public_path_as_str() }}/guide#privacy">?</a></sup></label><br>
+            <label for="privacy"><span data-i18n>分享方式</span><sup> <a href="{{ args.public_path_as_str() }}/guide#privacy">?</a></sup></label><br>
             <select style="width: 100%;" name="privacy" id="privacy">
-                <optgroup label="Unencrypted (no password)">
-                    <option value="public"{% if default_privacy_value == "public" %} selected{% endif %}>Public</option>
-                    {% if args.private %}
-                    <option value="unlisted"{% if default_privacy_value == "unlisted" %} selected{% endif %}>Unlisted</option>
-                    {%- endif %}
-                </optgroup>
-                <option value="sealed">密码加密 · AES-256</option>
-                {% if args.enable_readonly %}
-                <optgroup label="Unencrypted (protected)">
-                    <option value="readonly"{% if default_privacy_value == "readonly" %} selected{% endif %}>Read-only</option>
-                </optgroup>
+                <option value="public"{% if default_privacy_value == "public" %} selected{% endif %}>Public</option>
+                {% if args.private %}
+                <option value="unlisted"{% if default_privacy_value == "unlisted" %} selected{% endif %}>Unlisted</option>
                 {%- endif %}
-                {% if args.encryption_client_side || args.encryption_server_side %}
-                <optgroup label="Encrypted">
-                    {% if args.encryption_server_side %}
-                    <option value="private"{% if default_privacy_value == "private" %} selected{% endif %}>Private</option>
-                    {%- endif %}
-                    {% if args.encryption_client_side%}
-                    <option value="secret"{% if default_privacy_value == "secret" %} selected{% endif %}>Secret</option>
-                    {%- endif %}
-                </optgroup>
+                <option value="sealed"{% if default_privacy_value == "sealed" %} selected{% endif %}>密码加密</option>
+                {% if args.enable_readonly %}
+                <option value="readonly"{% if default_privacy_value == "readonly" %} selected{% endif %}>公开 · 密码管理</option>
+                {%- endif %}
+                {% if args.encryption_server_side %}
+                <option value="private"{% if default_privacy_value == "private" %} selected{% endif %}>Private</option>
+                {%- endif %}
+                {% if args.encryption_client_side %}
+                <option value="secret"{% if default_privacy_value == "secret" %} selected{% endif %}>Secret</option>
                 {%- endif %}
             </select>
         </div>

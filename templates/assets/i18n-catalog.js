@@ -488,3 +488,14 @@ Object.assign(MicrobinMessages["zh-CN"], {
   "Encrypting…": "加密中…",
   "Downloading…": "下载中…"
 });
+
+Object.assign(MicrobinMessages.en, {
+  "分享方式": "Sharing",
+  "密码加密": "Password encrypted",
+  "公开 · 密码管理": "Public · password to manage"
+});
+Object.assign(MicrobinMessages["zh-CN"], {
+  "Sharing": "分享方式",
+  "Password encrypted": "密码加密",
+  "Public · password to manage": "公开 · 密码管理"
+});
